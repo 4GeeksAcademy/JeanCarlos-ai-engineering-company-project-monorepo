@@ -37,6 +37,8 @@ HealthCore opera **9 clínicas en EE. UU.** (Texas, Florida, Georgia) **y 3 en R
 | A quién se notifica una brecha | HHS (Office for Civil Rights) y las personas afectadas | **ICO** (Information Commissioner's Office) y, si hay alto riesgo, las personas afectadas |
 | Plazo de notificación | **hasta 60 días** desde que se descubre | **72 horas** desde que se detecta |
 | Responsable en HealthCore | Claire Whitfield (Compliance and Data Governance) | Claire Whitfield (Compliance and Data Governance) |
+| Norma que la acompaña | Leyes estatales de privacidad de salud y de notificación de brechas de **Texas, Florida y Georgia** (donde están las 9 clínicas), que pueden ser más estrictas que HIPAA. **Plazos y autoridades a confirmar por Compliance**; no se asumen aquí | **Data Protection Act 2018**, la ley británica que complementa UK GDPR (bases para tratar datos de salud, poderes del ICO) |
+| Uso de IA sobre datos de pacientes | Sin BAA con el proveedor del modelo → prohibido enviarle PHI | Sin DPA con el proveedor del modelo → prohibido enviarle datos de salud; además, base legal art. 9 y evaluación de impacto (DPIA) antes de tratar datos de salud con IA |
 
 **Consecuencias en el diseño:**
 - El plan de respuesta (§7) lleva **dos relojes**. Cuando una brecha afecta a pacientes de los dos países manda el más corto, las 72 horas al ICO, sin dejar de cumplir la notificación HIPAA aparte.
