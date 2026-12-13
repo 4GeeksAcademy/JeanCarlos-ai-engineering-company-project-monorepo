@@ -205,3 +205,29 @@ button.secondary { background: white; color: #105b76; border-color: #105b76; }
 @keyframes chat-blink { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .chat-caret { animation: none; } }
 @media (max-width: 600px) { .chat-bubble { max-width: 100%; } }
+
+/* Incident analysis (upload, KPIs, shares) */
+.dropzone { border: 2px dashed #9fb3c4; border-radius: 12px; padding: 1.5rem; text-align: center; background: #f7fafc; }
+.dropzone.dragging { border-color: #105b76; background: #e8f3f7; }
+.dropzone p { margin: .25rem 0 .75rem; }
+.hint { color: #52616d; font-size: .9rem; }
+.analysis-meta { margin: 0 0 1rem; color: #52616d; }
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.kpi { border: 1px solid #ccd5de; border-radius: 10px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .25rem; }
+.kpi span { color: #52616d; font-size: .9rem; }
+.kpi strong { font-size: 1.8rem; color: #104c63; white-space: nowrap; }
+.kpi strong small { display: inline; margin: 0; font-size: .9rem; color: #52616d; font-weight: normal; }
+.kpi-warning { border-color: #e0b45c; background: #fff8e8; }
+.kpi-warning strong { color: #7a4d00; }
+.warning-notice { background: #fff8e8; border: 1px solid #e0b45c; color: #4d3400; }
+.success-notice { background: #ecf7ef; border: 1px solid #9cc9a8; color: #14532d; }
+.rule-table { width: 100%; border-collapse: collapse; margin: .5rem 0; background: white; }
+.rule-table th, .rule-table td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #f0e2c0; vertical-align: top; }
+.rule-table .num { text-align: right; font-weight: bold; }
+.share-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.share-row { display: flex; justify-content: space-between; gap: 1rem; }
+.share-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; }
+.share-value { font-weight: bold; white-space: nowrap; }
+.share-value small { display: inline; margin: 0; font-size: .85rem; font-weight: normal; color: #52616d; }
+.share-track { height: 6px; background: #eef2f5; border-radius: 3px; margin-top: .2rem; }
+.share-bar { height: 100%; background: #105b76; border-radius: 3px; min-width: 2px; }
