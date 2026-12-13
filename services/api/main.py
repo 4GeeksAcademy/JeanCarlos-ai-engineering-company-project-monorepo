@@ -16,7 +16,7 @@ from . import realtime
 from .core.login_throttle import LoginThrottle
 from .core.rate_limit import ModelRateLimiter
 from .routes import auth, auth_password, knowledge, profiles, rfp, suppliers, tasks, telemetry, users
-from .routers import incidents, inventory
+from .routers import incident_analysis, incidents, inventory
 from services.reporting.router import router as reporting_router
 from services.agent.chat.router import router as agent_chat_router
 from services.agent.router import router as agent_router
@@ -176,6 +176,7 @@ app.include_router(inventory.router)
 app.include_router(telemetry.router)
 app.include_router(reporting_router)
 app.include_router(tasks.router)
+app.include_router(incident_analysis.router)  # before /{incident_id}
 app.include_router(incidents.router)
 app.include_router(knowledge.router)
 app.include_router(agent_router)

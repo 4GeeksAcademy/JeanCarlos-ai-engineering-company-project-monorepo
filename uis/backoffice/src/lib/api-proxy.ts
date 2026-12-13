@@ -66,6 +66,8 @@ export async function proxyApi(
       "Content-Type": upstream.headers.get("content-type") ?? "application/json",
       ...(upstream.headers.get("x-request-id") ? { "X-Request-ID": upstream.headers.get("x-request-id")! } : {}),
       ...(upstream.headers.get("x-available-stock") ? { "X-Available-Stock": upstream.headers.get("x-available-stock")! } : {}),
+      // downloads (incident analysis export)
+      ...(upstream.headers.get("content-disposition") ? { "Content-Disposition": upstream.headers.get("content-disposition")! } : {}),
     },
   });
 }

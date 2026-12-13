@@ -63,7 +63,7 @@ def test_invalid_rows_are_reported_by_rule_without_patient_ids(engine, capsys):
 
 def test_transformation_matches_the_briefing_rules():
     row = {
-        "incident_id": "HC-1", "date": "2024-01-13", "clinic_id": "US-GA-02", "country": "US",
+        "incident_id": "HC-000001", "date": "2024-01-13", "clinic_id": "US-GA-02", "country": "US",
         "category": "ACCESSIBILITY", "description": "  " + "a" * 130 + "  ", "status": "CLOSED",
         "patient_id": "PAT-123456", "satisfaction_score": "4",
     }

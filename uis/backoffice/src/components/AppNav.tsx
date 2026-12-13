@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/incidents", label: "Incidents" },
   { href: "/incidents/new", label: "Report incident" },
   { href: "/incidents/summary", label: "Incident summary" },
+  { href: "/incidents/analysis", label: "Incident analysis" },
 ];
 
 /** Application menu shared by the protected sections. */

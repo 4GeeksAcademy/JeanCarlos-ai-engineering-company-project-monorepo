@@ -128,6 +128,7 @@ def transition_error(current: str, new: Any) -> FieldError | None:
 # --- Legacy CSV rows (incidents-file-analyzer rules) ------------------------
 
 PATIENT_ID = re.compile(r"^PAT-\d{6}$")
+INCIDENT_ID = re.compile(r"^HC-\d{6}$")
 
 # rule code -> human readable label (as reported by the analyzer)
 CSV_RULES = {
@@ -141,6 +142,7 @@ CSV_RULES = {
     # Required by the CSV → model transformation of the incident manager.
     "invalid_status": "Invalid or missing status",
     "invalid_date": "Invalid or missing date",
+    "invalid_incident_id": "Invalid or missing incident_id",
 }
 
 
@@ -176,4 +178,6 @@ def csv_row_errors(row: Mapping[str, Any]) -> list[str]:
         date.fromisoformat(text("date"))
     except ValueError:
         errors.append("invalid_date")
+    if not INCIDENT_ID.fullmatch(text("incident_id")):
+        errors.append("invalid_incident_id")
     return errors
