@@ -1,0 +1,23 @@
+$ gh codespace ports -c mcp-playground-c09-w54vgj6vvjvh5gp6
+	8081	public	https://mcp-playground-c09-w54vgj6vvjvh5gp6-8081.app.github.dev
+	8765	public	https://mcp-playground-c09-w54vgj6vvjvh5gp6-8765.app.github.dev
+
+$ curl -si -X POST https://mcp-playground-c09-w54vgj6vvjvh5gp6-8765.app.github.dev/mcp | grep -iE "^HTTP|www-authenticate"   # sin token
+HTTP/2 401 
+www-authenticate: Bearer error="missing_auth_header", error_description="Missing `Authorization` header. Please provide a valid bearer token.", resource_metadata="https://mcp-playground-c09-w54vgj6vvjvh5gp6-8765.app.github.dev/.well-known/oauth-protected-resource/mcp"
+
+$ wc -l .mcp-demo/tool-invocations.jsonl && cat .mcp-demo/tool-invocations.jsonl   # audit log (dentro del Codespace)
+6 .mcp-demo/tool-invocations.jsonl
+{"ts": "2026-12-13T15:37:16.864+00:00", "tool": "get_incident", "client_id": "b3ce9f46-80a4-4496-b2b6-ce7ac6ceea45", "subject": "052b0e31-04eb-400a-8a1b-01c3d33c1446", "scopes": ["inventory:read", "incidents:read"], "arguments": {"incident_id": 2}, "argument_names": ["incident_id"], "result": "ok", "error_code": null, "upstream": null, "duration_ms": 488.9}
+{"ts": "2026-12-13T15:38:03.411+00:00", "tool": "get_incident", "client_id": "b3ce9f46-80a4-4496-b2b6-ce7ac6ceea45", "subject": "052b0e31-04eb-400a-8a1b-01c3d33c1446", "scopes": ["inventory:read", "incidents:read"], "arguments": {"incident_id": 2}, "argument_names": ["incident_id"], "result": "ok", "error_code": null, "upstream": null, "duration_ms": 25.7}
+{"ts": "2026-12-13T15:38:49.397+00:00", "tool": "get_incident", "client_id": "b3ce9f46-80a4-4496-b2b6-ce7ac6ceea45", "subject": "052b0e31-04eb-400a-8a1b-01c3d33c1446", "scopes": ["inventory:read", "incidents:read"], "arguments": {"incident_id": 2}, "argument_names": ["incident_id"], "result": "ok", "error_code": null, "upstream": null, "duration_ms": 92.8}
+{"ts": "2026-12-13T15:38:53.170+00:00", "tool": "create_incident", "client_id": "b3ce9f46-80a4-4496-b2b6-ce7ac6ceea45", "subject": "052b0e31-04eb-400a-8a1b-01c3d33c1446", "scopes": ["inventory:read", "incidents:read"], "arguments": {"category": "it_system", "origin": "internal", "branch": "central"}, "argument_names": ["branch", "category", "description", "origin", "title"], "result": "error", "error_code": "INSUFFICIENT_SCOPE", "upstream": null, "duration_ms": 0.0}
+{"ts": "2026-12-13T15:39:18.877+00:00", "tool": "get_incident", "client_id": "b3ce9f46-80a4-4496-b2b6-ce7ac6ceea45", "subject": "052b0e31-04eb-400a-8a1b-01c3d33c1446", "scopes": ["inventory:read", "incidents:read"], "arguments": {"incident_id": 2}, "argument_names": ["incident_id"], "result": "ok", "error_code": null, "upstream": null, "duration_ms": 25.2}
+{"ts": "2026-12-13T15:39:23.435+00:00", "tool": "create_incident", "client_id": "b3ce9f46-80a4-4496-b2b6-ce7ac6ceea45", "subject": "052b0e31-04eb-400a-8a1b-01c3d33c1446", "scopes": ["inventory:read", "incidents:read"], "arguments": {"category": "it_system", "origin": "internal", "branch": "central"}, "argument_names": ["branch", "category", "description", "origin", "title"], "result": "error", "error_code": "INSUFFICIENT_SCOPE", "upstream": null, "duration_ms": 0.0}
+
+$ grep -E "ListTools|CallTool|POST /mcp" .mcp-demo/mcp.log | tail -6   # peticiones del backend de MCP Playground
+INFO:     13.218.220.211:0 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     13.218.220.211:0 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     13.218.220.211:0 - "POST /mcp HTTP/1.1" 202 Accepted
+2026-12-13 15:39:23,434 INFO mcp.server.lowlevel.server Processing request of type CallToolRequest
+INFO:     13.218.220.211:0 - "POST /mcp HTTP/1.1" 200 OK

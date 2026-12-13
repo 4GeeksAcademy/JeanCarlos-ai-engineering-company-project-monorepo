@@ -193,47 +193,70 @@ no se versiona:
    `data/raw/incidents-healthcore.csv` y **10 productos** de `services/api/seed_inventory.py`;
 4. arranca la API de HealthCore (`:8000`) con un usuario de demo y la cuenta de servicio
    `mcp-service`;
-5. arranca **Keycloak** (`:8081`) con el realm `healthcore` y el **servidor MCP** (`:8765`),
-   anunciando la URL pública `https://$CODESPACE_NAME-8765.app.github.dev/mcp` en sus
-   Protected Resource Metadata;
-6. hace **público** el puerto 8765 (`gh codespace ports visibility 8765:public`). Si el token
-   del Codespace no tiene permiso, ve a la pestaña **PORTS**, clic derecho en 8765, **Port
-   Visibility** y **Public**;
-7. imprime la URL y un token del cliente `healthcore-ops`.
+5. arranca **Keycloak** (`:8081`) con el realm `healthcore` y lo **publica** como emisor de tokens
+   (`https://$CODESPACE_NAME-8081.app.github.dev/realms/healthcore`), porque MCP Playground hace
+   él mismo el flujo OAuth (ver abajo);
+6. arranca el **servidor MCP** (`:8765`), que anuncia la URL pública
+   `https://$CODESPACE_NAME-8765.app.github.dev/mcp` en sus Protected Resource Metadata;
+7. hace **públicos** los puertos 8765 y 8081 (`gh codespace ports visibility`). Si el token del
+   Codespace no tiene permiso, ve a la pestaña **PORTS**, clic derecho en cada puerto,
+   **Port Visibility** y **Public**;
+8. imprime la URL, el usuario y la contraseña de la demo, y un token del cliente `healthcore-ops`.
 
-**En MCP Playground:**
+**En MCP Playground** (<https://www.mcpplayground.io>, **Add Server**):
 
-| Campo | Valor |
+| Paso | Qué ocurre |
 | --- | --- |
-| Server URL | La que imprime el script (`https://…-8765.app.github.dev/mcp`). `localhost` no sirve desde el sitio |
-| Transport | Streamable HTTP |
-| Header | `Authorization: Bearer <token>`. Los tokens duran 15 min; para uno nuevo: `bash mcps/healthcore_mcp/scripts/codespaces_demo.sh token` |
+| **Server URL:** la que imprime el script (`https://…-8765.app.github.dev/mcp`) | `localhost` no sirve: Playground se conecta desde su propio backend |
+| **Connect Server** | Recibe `401` y sigue `resource_metadata` hasta Keycloak. Se registra como cliente (RFC 7591) y abre el login con PKCE y `resource` (RFC 8707) |
+| Aviso de GitHub «You are about to access a development port» | **Continue**: es el aviso estándar de los puertos públicos de Codespaces |
+| Login de Keycloak | Usuario `playground-reviewer` y la contraseña que imprime el script (aleatoria, en `.mcp-demo/playground.env`) |
+| Consentimiento | Solo `incidents:read` e `inventory:read`. Aceptar con **Yes** |
+| Servidor **Authenticated** | `tools/list` muestra las 5 tools y el recurso; cualquier tool se ejecuta con **Execute** |
+
+**Playground no acepta una cabecera `Authorization`:** solo pide la URL. Por eso el emisor tiene
+que ser público. El token de `healthcore-ops` que imprime el script sirve para clientes que sí
+aceptan cabeceras (MCP Inspector, `curl`).
+
+**Mínimo privilegio en el registro dinámico:** el script lo configura así:
+- solo se aceptan clientes con redirecciones a `mcpplayground.io` (cualquier otra recibe `403`);
+- un cliente registrado así recibe solo los scopes de lectura;
+- el consentimiento es obligatorio;
+- pedir `incidents:write` devuelve `invalid_scope`;
+- la consola de administración de Keycloak solo funciona desde `localhost`.
+
+Desde Playground, `create_incident` devuelve `INSUFFICIENT_SCOPE`.
 
 **Flujos para comprobar, uno por tool:**
 
 | Prueba | Resultado esperado |
 | --- | --- |
-| Conectar **sin** la cabecera | `401` con `WWW-Authenticate: … resource_metadata="…/.well-known/oauth-protected-resource/mcp"` |
+| Conectar **sin** token | `401` con `WWW-Authenticate: … resource_metadata="…/.well-known/oauth-protected-resource/mcp"` |
 | `tools/list` | 5 tools con descripción, scope requerido, `inputSchema`/`outputSchema` y anotaciones; recurso `healthcore://incidents/catalog` |
 | `get_incident {"incident_id": 2}` | Ticket #2, `open` |
 | `list_incidents {"status": "open", "branch": "london_west"}` | 4 tickets |
-| `create_incident {"title": "…", "description": "…", "category": "it_system", "origin": "internal", "branch": "central"}` | Ticket nuevo en `open` |
-| `update_incident_status` del ticket nuevo: `in_progress`, después `resolved` | Cambia de estado (vía `PATCH /api/incidents/{id}/status`) |
-| `update_incident_status` a `open` sobre un ticket `resolved` | `INVALID_STATUS_TRANSITION` |
 | `query_inventory {"operation": "get", "product": "guantes"}` | Guantes de nitrilo (caja de 100) con su `current_stock` |
 | **`query_inventory {"operation": "update", "sku": "HCR-PPE-001"}`** | **`INVENTORY_READ_ONLY`**: el stock no cambia |
-| `create_incident` con el token de `bash … token healthcore-inventory-reader` | `INSUFFICIENT_SCOPE` (`required_scope: incidents:write`) |
+| `create_incident` desde Playground (token de solo lectura) | `INSUFFICIENT_SCOPE` (`required_scope: incidents:write`) |
+| Con el token de `healthcore-ops` (Inspector o `curl`): `create_incident` y luego `update_incident_status` a `in_progress` y a `resolved` | Ticket nuevo que avanza por su ciclo de vida |
+| `update_incident_status` a `open` sobre un ticket `resolved` | `INVALID_STATUS_TRANSITION` |
 | `create_incident` con `"category": "nope"` | `VALIDATION_ERROR` con el campo `category` |
 
-**Auditoría:** cada llamada queda en `.mcp-demo/tool-invocations.jsonl`, con el cliente, la
-tool y el resultado.
+**Auditoría:** cada llamada queda en `.mcp-demo/tool-invocations.jsonl` con la tool, el cliente
+(`client_id`), el usuario (`subject`), los scopes concedidos, los argumentos y el resultado.
 
-**Para terminar:** `bash mcps/healthcore_mcp/scripts/codespaces_demo.sh down`.
+**Evidencia de la revisión** (Codespace `mcp-playground-c09`, 13/12/2026), en
+[`evidence/playground/`](evidence/playground/):
 
-**Sobre el token.** El servidor de autorización (Keycloak) sigue siendo privado, dentro del
-Codespace. Playground no necesita alcanzarlo, porque el token se obtiene en la terminal (client
-credentials) y se pega como cabecera. En un despliegue real, Keycloak sería público y un
-cliente MCP completo haría el flujo OAuth a partir de los metadatos del recurso.
+| Captura | Qué muestra |
+| --- | --- |
+| [`01-playground-tools-list.png`](evidence/playground/01-playground-tools-list.png) | Servidor **Authenticated** por OAuth con la URL pública, 5 tools y `tools/list` → 200 |
+| [`02-playground-get-incident.png`](evidence/playground/02-playground-get-incident.png) | `get_incident {"incident_id": 2}` → ticket #2 `open` (`tools/call` → 200) |
+| [`03-playground-insufficient-scope.png`](evidence/playground/03-playground-insufficient-scope.png) | `create_incident` → `INSUFFICIENT_SCOPE`: el token de Playground solo es de lectura |
+| [`04-audit-log.png`](evidence/playground/04-audit-log.png) ([texto](evidence/playground/04-audit-log.txt)) | Puertos públicos, `401` sin token, el audit log con el cliente de Playground y las peticiones de su backend |
+
+**Para terminar:** `bash mcps/healthcore_mcp/scripts/codespaces_demo.sh down`. Para todo y
+vuelve a poner los puertos 8765 y 8081 en privado.
 
 ## Migración del agente
 
